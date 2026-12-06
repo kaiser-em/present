@@ -184,7 +184,7 @@
 
   /* ======================================================== examen guidé (étapes audio + silences) */
   const G = { id: null, i: 0, phase: 'idle', until: 0, left: 0, paused: false, timer: 0, wake: null, lastPaint: 0 };
-  const stepAudio = (m, i) => `./api/coach/audio/${encodeURIComponent(m.steps[i].audio.file)}${Sync.token ? '?token=' + encodeURIComponent(Sync.token) : ''}`;
+  const stepAudio = (m, i) => m.steps[i].audio.url || `./api/coach/audio/${encodeURIComponent(m.steps[i].audio.file)}${Sync.token ? '?token=' + encodeURIComponent(Sync.token) : ''}`;
   const cur = () => find(G.id);
   const hab = () => habitFor(/exam/i, 'examen_obedient');
   const habDone = () => { const h = hab(); return !!(h && Store.isDone(h.id, U.today())); };

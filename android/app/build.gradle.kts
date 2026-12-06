@@ -18,14 +18,14 @@ tasks.named("preBuild").configure { dependsOn(syncWebAssets) }
 
 android {
     namespace = "net.present.app"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "net.present.app"
         minSdk = 24
-        targetSdk = 34
-        versionCode = 3100
-        versionName = "3.1.0"
+        targetSdk = 36
+        versionCode = 3200
+        versionName = "3.2.0"
     }
 
     buildTypes {

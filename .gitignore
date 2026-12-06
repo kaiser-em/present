@@ -4,3 +4,4 @@ backups/
 .c-*
 data/
 present-3.1.0-android.zip
+db.json

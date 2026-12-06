@@ -68,7 +68,7 @@
       a.addEventListener('error', () => { if (Player.id) UI.toast(c('unavailableAudio')); });
       a.addEventListener('ended', () => { a.currentTime = 0; });
     },
-    url(m) { return `./api/coach/audio/${encodeURIComponent(m.audio.file)}${Sync.token ? '?token=' + encodeURIComponent(Sync.token) : ''}`; },
+    url(m) { return m.audio.url || `./api/coach/audio/${encodeURIComponent(m.audio.file)}${Sync.token ? '?token=' + encodeURIComponent(Sync.token) : ''}`; },
     msg(id) { return Coach.msgs.find((x) => x.id === id); },
     dur(m) { return (Player.id === m.id && isFinite(Player.a.duration) && Player.a.duration > 0) ? Player.a.duration : (m.audio && m.audio.dur) || 0; },
     toggle(m, at) {

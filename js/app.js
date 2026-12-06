@@ -139,7 +139,8 @@
       App.handleRoute(); Notifier.start(); Sync.init(); CoachView.start(); Timer.init();
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 
-      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      // dans la coque Android les fichiers sont déjà embarqués : pas de service worker (aucun cache périmé)
+      if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.PresentShell) {
         navigator.serviceWorker.register('./service-worker.js').then((reg) => {
           reg.addEventListener('updatefound', () => {
             const w = reg.installing;
