@@ -1,0 +1,575 @@
+{
+  "app": "present",
+  "version": 2,
+  "exportedAt": "2026-11-10T17:45:50.147Z",
+  "habits": [
+    {
+      "id": "h_mvxo8pmwl07s",
+      "name": "Morning Prayer",
+      "icon": "sparkle",
+      "color": "#8E4568",
+      "category": "spirituality",
+      "goal": "3h",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "time": "03:00",
+      "dur": 180,
+      "remind": true,
+      "type": "time",
+      "target": 180,
+      "unit": "min",
+      "quick": [
+        10,
+        30
+      ],
+      "threshold": 100,
+      "share": true,
+      "why": "",
+      "start": "2026-10-31",
+      "archived": false,
+      "archivedAt": "",
+      "pillar": "prayer_morning",
+      "order": 0
+    },
+    {
+      "id": "h_mvxo8pmwg4v1",
+      "name": "Old  Testament-Reading",
+      "icon": "book",
+      "color": "#3FA7A0",
+      "category": "reading",
+      "goal": "10 chapters",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "time": "17:30",
+      "dur": 60,
+      "remind": true,
+      "type": "count",
+      "target": 10,
+      "unit": "chapters",
+      "quick": [
+        1,
+        5
+      ],
+      "threshold": 100,
+      "share": true,
+      "why": "",
+      "start": "2026-10-31",
+      "archived": false,
+      "archivedAt": "",
+      "pillar": "reading_ot",
+      "order": 1
+    },
+    {
+      "id": "h_mvxo8pmwqucv",
+      "name": "New Testament - Reading",
+      "icon": "book",
+      "color": "#3FA7A0",
+      "category": "reading",
+      "goal": "10 chapters",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "time": "06:00",
+      "dur": 60,
+      "remind": true,
+      "type": "count",
+      "target": 10,
+      "unit": "chapters",
+      "quick": [
+        1,
+        5
+      ],
+      "threshold": 100,
+      "share": false,
+      "why": "",
+      "start": "2026-10-31",
+      "archived": false,
+      "archivedAt": "",
+      "pillar": "reading_nt",
+      "order": 2
+    },
+    {
+      "id": "h_mvxo8pmwrpbb",
+      "name": "Memorize the word",
+      "icon": "bulb",
+      "color": "#8E4568",
+      "category": "spirituality",
+      "goal": "1 verset",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "time": "20:30",
+      "dur": 0,
+      "remind": true,
+      "type": "check",
+      "target": 0,
+      "unit": "",
+      "quick": [],
+      "threshold": 100,
+      "share": true,
+      "why": "",
+      "start": "2026-10-31",
+      "archived": false,
+      "archivedAt": "",
+      "pillar": "verse_memorized",
+      "order": 3
+    },
+    {
+      "id": "h_mvxo8pmwregm",
+      "name": "Confessing the word",
+      "icon": "mic",
+      "color": "#8E4568",
+      "category": "spirituality",
+      "goal": "3 sessions",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "time": "07:00",
+      "dur": 0,
+      "remind": true,
+      "type": "count",
+      "target": 3,
+      "unit": "sessions",
+      "quick": [
+        1,
+        2,
+        3
+      ],
+      "threshold": 100,
+      "share": true,
+      "why": "I confess the word, to reinforce my faith, Jusua 1:18, and Psalm 1 says about it, and hebrew 4:12-14",
+      "start": "2026-10-31",
+      "archived": false,
+      "archivedAt": "",
+      "pillar": "confession_aloud",
+      "order": 4
+    },
+    {
+      "id": "h_mvxo8pmw8g8x",
+      "name": "Pause de midi",
+      "icon": "coffee",
+      "color": "#8FBF6A",
+      "category": "wellbeing",
+      "goal": "Pause 13h",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "time": "13:00",
+      "dur": 0,
+      "remind": true,
+      "type": "check",
+      "target": 0,
+      "unit": "",
+      "quick": [],
+      "threshold": 100,
+      "share": true,
+      "why": "",
+      "start": "2026-10-31",
+      "archived": false,
+      "archivedAt": "",
+      "pillar": "pause_13h",
+      "order": 6
+    },
+    {
+      "id": "h_mvxo8pmwxolf",
+      "name": "Bible study",
+      "icon": "grad",
+      "color": "#8E4568",
+      "category": "spirituality",
+      "goal": "30 min",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "time": "19:30",
+      "dur": 30,
+      "remind": true,
+      "type": "check",
+      "target": 0,
+      "unit": "",
+      "quick": [],
+      "threshold": 100,
+      "share": true,
+      "why": "",
+      "start": "2026-10-31",
+      "archived": false,
+      "archivedAt": "",
+      "pillar": "study_night",
+      "order": 7
+    },
+    {
+      "id": "h_mvxo8pmw4m40",
+      "name": "Writing or Recording",
+      "icon": "pen",
+      "color": "#E8A800",
+      "category": "productivity",
+      "goal": "1×/semaine",
+      "days": [
+        2,
+        5
+      ],
+      "time": "20:30",
+      "dur": 0,
+      "remind": true,
+      "type": "check",
+      "target": 0,
+      "unit": "",
+      "quick": [],
+      "threshold": 100,
+      "share": true,
+      "why": "",
+      "start": "2026-10-31",
+      "archived": false,
+      "archivedAt": "",
+      "pillar": "writing_audio",
+      "order": 8
+    },
+    {
+      "id": "h_mvxo8pmwbu4o",
+      "name": "Journaling",
+      "icon": "moon",
+      "color": "#8FBF6A",
+      "category": "wellbeing",
+      "goal": "21:30",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "time": "21:30",
+      "dur": 0,
+      "remind": true,
+      "type": "check",
+      "target": 0,
+      "unit": "",
+      "quick": [],
+      "threshold": 100,
+      "share": true,
+      "why": "",
+      "start": "2026-10-31",
+      "archived": false,
+      "archivedAt": "",
+      "pillar": "examen_obedient",
+      "order": 9
+    }
+  ],
+  "completions": [
+    {
+      "habitId": "h_mvxo8pmwl07s",
+      "date": "2026-11-01"
+    },
+    {
+      "habitId": "h_mvxo8pmwg4v1",
+      "date": "2026-11-01"
+    },
+    {
+      "habitId": "h_mvxo8pmwqucv",
+      "date": "2026-11-01"
+    },
+    {
+      "habitId": "h_mvxo8pmw8g8x",
+      "date": "2026-11-01"
+    },
+    {
+      "habitId": "h_mvxo8pmwregm",
+      "date": "2026-11-01"
+    },
+    {
+      "habitId": "h_mvxo8pmwxolf",
+      "date": "2026-11-01"
+    },
+    {
+      "habitId": "h_mvxo8pmwrpbb",
+      "date": "2026-11-01"
+    },
+    {
+      "habitId": "h_mvxo8pmwl07s",
+      "date": "2026-10-31"
+    },
+    {
+      "habitId": "h_mvxo8pmwg4v1",
+      "date": "2026-10-31"
+    },
+    {
+      "habitId": "h_mvxo8pmwqucv",
+      "date": "2026-10-31"
+    },
+    {
+      "habitId": "h_mvxo8pmwrpbb",
+      "date": "2026-10-31"
+    },
+    {
+      "habitId": "h_mvxo8pmwregm",
+      "date": "2026-10-31"
+    },
+    {
+      "habitId": "h_mvxo8pmw8g8x",
+      "date": "2026-10-31"
+    },
+    {
+      "habitId": "h_mvxo8pmwxolf",
+      "date": "2026-10-31"
+    },
+    {
+      "habitId": "h_mvxo8pmw4m40",
+      "date": "2026-10-31"
+    },
+    {
+      "habitId": "h_mvxo8pmwl07s",
+      "date": "2026-11-02"
+    },
+    {
+      "habitId": "h_mvxo8pmw8g8x",
+      "date": "2026-11-02"
+    },
+    {
+      "habitId": "h_mvxo8pmwregm",
+      "date": "2026-11-02"
+    },
+    {
+      "habitId": "h_mvxo8pmwqucv",
+      "date": "2026-11-03"
+    },
+    {
+      "habitId": "h_mvxo8pmw8g8x",
+      "date": "2026-11-03"
+    },
+    {
+      "habitId": "h_mvxo8pmwrpbb",
+      "date": "2026-11-03"
+    },
+    {
+      "habitId": "h_mvxo8pmwl07s",
+      "date": "2026-11-03"
+    },
+    {
+      "habitId": "h_mvxo8pmwregm",
+      "date": "2026-11-03"
+    },
+    {
+      "habitId": "h_mvxo8pmwbu4o",
+      "date": "2026-11-03"
+    },
+    {
+      "habitId": "h_mvxo8pmwxolf",
+      "date": "2026-11-03"
+    },
+    {
+      "habitId": "h_mvxo8pmwqucv",
+      "date": "2026-11-04"
+    },
+    {
+      "habitId": "h_mvxo8pmwregm",
+      "date": "2026-11-04"
+    },
+    {
+      "habitId": "h_mvxo8pmw8g8x",
+      "date": "2026-11-04"
+    },
+    {
+      "habitId": "h_mvxo8pmwl07s",
+      "date": "2026-11-07"
+    },
+    {
+      "habitId": "h_mvxo8pmw8g8x",
+      "date": "2026-11-07"
+    },
+    {
+      "habitId": "h_mvxo8pmwl07s",
+      "date": "2026-11-09"
+    }
+  ],
+  "entries": [
+    {
+      "habitId": "h_mvxo8pmwg4v1",
+      "date": "2026-11-04",
+      "value": 2
+    },
+    {
+      "habitId": "h_mvxo8pmwqucv",
+      "date": "2026-11-05",
+      "value": 2
+    },
+    {
+      "habitId": "h_mvxo8pmwl07s",
+      "date": "2026-11-05",
+      "value": 122
+    },
+    {
+      "habitId": "h_mvxo8pmwl07s",
+      "date": "2026-11-06",
+      "value": 120
+    },
+    {
+      "habitId": "h_mvxo8pmwqucv",
+      "date": "2026-11-06",
+      "value": 7,
+      "note": "I red 7 chapters of the book of Hebrew 3 to 9\nSummary of each chapter.\n\n3. Warning about unbelief which is sin and cause the wrath of God\n4. The rest of God, require faith to enter into. (Linked to the powerfull word of God and confession that draw us near to the throne of grace)\n5. Jesus as the apointed high priest of God, he learned obedience through suffering\n6. Basics and foundation of christian faith, apostasy, good works are the fruit of salavation which produce great assurance , and eternal hope, perseverence to receive the promise of God\n7. Jesus high priest , 8. The blood ,9 Covenants"
+    },
+    {
+      "habitId": "h_mvxo8pmwregm",
+      "date": "2026-11-06",
+      "value": 2,
+      "note": "I spread it into 3 session along the day,\n1 in the morning (done)\n1 in the noun (done)\n1 afternoon"
+    },
+    {
+      "habitId": "h_mvxo8pmwg4v1",
+      "date": "2026-11-06",
+      "value": 2
+    },
+    {
+      "habitId": "h_mvxo8pmwl07s",
+      "date": "2026-11-07",
+      "value": 180
+    },
+    {
+      "habitId": "h_mvxo8pmwl07s",
+      "date": "2026-11-09",
+      "value": 180
+    },
+    {
+      "habitId": "h_mvxo8pmwqucv",
+      "date": "2026-11-09",
+      "value": 5
+    },
+    {
+      "habitId": "h_mvxo8pmwqucv",
+      "date": "2026-11-10",
+      "value": 5
+    },
+    {
+      "habitId": "h_mvxo8pmwregm",
+      "date": "2026-11-10",
+      "value": 1
+    }
+  ],
+  "spent": [
+    {
+      "kind": "habit",
+      "id": "h_mvxo8pmwqucv",
+      "date": "2026-11-06",
+      "minutes": 15
+    },
+    {
+      "kind": "habit",
+      "id": "h_mvxo8pmwqucv",
+      "date": "2026-11-07",
+      "minutes": 60
+    },
+    {
+      "kind": "habit",
+      "id": "h_mvxo8pmwqucv",
+      "date": "2026-11-10",
+      "minutes": 28
+    },
+    {
+      "kind": "task",
+      "id": "t_mw2dh3i95jrb",
+      "date": "2026-11-10",
+      "minutes": 36
+    },
+    {
+      "kind": "habit",
+      "id": "h_mvxo8pmwg4v1",
+      "date": "2026-11-10",
+      "minutes": 60
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t_mw2de91yk71m",
+      "title": "Écriture ou Enregistrement",
+      "icon": "clock",
+      "color": "#F29B93",
+      "date": "2026-11-04",
+      "start": 1230,
+      "dur": 30,
+      "repeat": {
+        "type": "none"
+      },
+      "notes": "",
+      "subtasks": [],
+      "remind": null
+    },
+    {
+      "id": "t_mw2dh3i95jrb",
+      "title": "Work",
+      "icon": "briefcase",
+      "color": "#E8A800",
+      "date": "2026-11-04",
+      "start": 810,
+      "dur": 180,
+      "repeat": {
+        "type": "weekdays"
+      },
+      "notes": "",
+      "subtasks": [],
+      "remind": null
+    }
+  ],
+  "taskDone": {
+    "2026-11-04": [
+      "t_mw2dh3i95jrb"
+    ],
+    "2026-11-05": [
+      "t_mw2dh3i95jrb"
+    ]
+  },
+  "skip": {},
+  "sub": {},
+  "settings": {
+    "lang": "fr",
+    "theme": "auto",
+    "reminders": true,
+    "name": ""
+  },
+  "rev": 19,
+  "updatedAt": "2026-11-10T17:45:50+00:00"
+}
