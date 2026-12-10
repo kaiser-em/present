@@ -33,12 +33,14 @@
       'home-bell': () => Today.bell(),
       'home-all': () => App.go('calendar'),
       'home-coach': () => App.go('coach'),
-      'home-verse': () => App.go('coach', 'verse')
+      'home-verse': () => App.go('coach', 'verse'),
+      'rl-open': () => window.Rules && Rules.open(),
+      'rl-toggle': (el) => { const r = window.Rules && Rules.all().find((x) => x.id === el.dataset.id); if (!r) return; Rules.toggle(r, el.dataset.d || U.today()); UI.haptic(12); }
     },
     fab: 'add',
     greet(g, name) { const w = T('greet.' + g).replace(/\s*!$/, ''); return w + (name ? ' ' + name : '') + (I18n.lang === 'fr' ? ' !' : '!'); },
 
-    KEYS: ['hero', 'coach', 'autopilot', 'next', 'challenges', 'habits', 'tasks', 'journal', 'goal', 'quote'],
+    KEYS: ['hero', 'coach', 'autopilot', 'next', 'challenges', 'rules', 'habits', 'tasks', 'journal', 'goal', 'quote'],
     fullOrder(H) { const o = (H.order || []).filter((k) => Today.KEYS.includes(k)); Today.KEYS.forEach((k) => { if (!o.includes(k)) o.push(k); }); return o; },
     order(H) { const hidden = new Set(H.hidden || []); return Today.fullOrder(H).filter((k) => !hidden.has(k)); },
     customize() {
@@ -96,6 +98,7 @@
         next: `        ${next ? `<button type="button" class="next" data-act="home-next" style="--c:${next.color}">${UI.bubble(next.icon, next.color, 40, 20)}
           <span class="next__t"><small>${T('today.next')} · ${U.hm(next.start)}</small><b>${esc(next.title)}</b></span>${Icons.i('right', 20)}</button>` : ''}`,
         challenges: Challenges.card(),
+        rules: window.Rules ? Rules.card(date) : '',
         habits: `        <div class="sec-hd"><h2>${T('today.yourHabits')}</h2><button type="button" class="link" data-act="home-all">${T('today.seeAll')} ${Icons.i('right', 14, 2.5)}</button></div>
         ${hs.length ? `<div class="stack">${hs.map((h) => habitRow(h, date)).join('')}</div>` :
           `<div class="empty">${Icons.i('leaf', 40, 1.5)}<h3>${T(Store.activeHabits().length ? 'today.restDay' : 'today.noHabits')}</h3>${Store.activeHabits().length ? '' : `<p>${T('today.noHabitsSub')}</p><button class="btn btn--primary" data-act="home-add-habit" type="button">${T('habit.new')}</button>`}</div>`}`,

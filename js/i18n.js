@@ -55,7 +55,9 @@
       'ent.note': 'Note du jour', 'ent.notePh': 'Comment ça s’est passé ?', 'ent.add': '+ Ajouter', 'ent.set': '= Total', 'ent.full': 'Objectif atteint', 'ent.reset': 'Remettre à zéro', 'ent.done': 'Fait ✓', 'ent.undone': 'Marquer non fait', 'ent.details': 'Détails', 'ent.goal': 'Objectif', 'ent.inTime': '30 min, 0,5h, 1h30', 'ent.inCount': 'Ex. 5', 'ent.badTime': 'Format non reconnu (ex. 30 min, 0,5h, 1h30)', 'ent.badNum': 'Saisis un nombre',
       'hb.volume': 'Volume (14 jours)', 'hb.total30': 'Total 30 j', 'hb.avg': 'Moyenne / jour', 'hb.bestDay': 'Meilleur jour', 'hb.notes': 'Notes', 'hb.noNotes': 'Aucune note pour l’instant.', 'hb.target': 'Objectif',
       'tm.start': 'Démarrer', 'tm.pause': 'Pause', 'tm.resume': 'Reprendre', 'tm.stop': 'Terminer et enregistrer', 'tm.discard': 'Abandonner', 'tm.running': 'Minuteur', 'tm.saved': '{d} enregistrées', 'tm.short': 'Trop court pour être enregistré', 'tm.switchQ': 'Un minuteur est déjà actif', 'tm.switchSub': '« {t} » sera arrêté et son temps enregistré.', 'tm.switch': 'Enregistrer et basculer', 'tm.reached': 'Temps écoulé : {t} ({d})', 'tm.complete': 'Terminer la tâche', 'tm.tracked': 'Temps mesuré', 'tm.planned2': 'prévu', 'tl.remaining': '{d} restantes', 'tm.autoStart': 'C’est parti : {t}', 'tm.autoStartBody': '{a} → {b} · minuteur lancé', 'tm.autoEnd': 'Terminé : {t}', 'tm.autoEndBody': '{d} enregistrées',
-      'wd.all': 'Tous les jours', 'min': 'min', 'of': 'sur', 'done': 'Fait', 'todo': 'À faire'
+      'wd.all': 'Tous les jours', 'min': 'min', 'of': 'sur', 'done': 'Fait', 'todo': 'À faire',
+      'habit.start': 'Commence le', 'habit.end': 'Jusqu’au', 'habit.rangeHint': 'Laisse « Jusqu’au » vide pour une habitude sans fin.', 'err.range': 'La date de fin doit suivre la date de début',
+      'ch.target': 'Jours réussis visés', 'ch.span': 'Sur combien de jours'
     },
     en: {
       'nav.today': 'Home', 'nav.timeline': 'Timeline', 'nav.calendar': 'Calendar', 'nav.stats': 'Stats', 'nav.coach': 'Coach', 'nav.profile': 'Profile',
@@ -111,7 +113,9 @@
       'ent.note': 'Note of the day', 'ent.notePh': 'How did it go?', 'ent.add': '+ Add', 'ent.set': '= Total', 'ent.full': 'Goal reached', 'ent.reset': 'Reset to zero', 'ent.done': 'Done ✓', 'ent.undone': 'Mark as not done', 'ent.details': 'Details', 'ent.goal': 'Goal', 'ent.inTime': '30 min, 0.5h, 1h30', 'ent.inCount': 'E.g. 5', 'ent.badTime': 'Unrecognized format (e.g. 30 min, 0.5h, 1h30)', 'ent.badNum': 'Enter a number',
       'hb.volume': 'Volume (14 days)', 'hb.total30': '30-day total', 'hb.avg': 'Average / day', 'hb.bestDay': 'Best day', 'hb.notes': 'Notes', 'hb.noNotes': 'No notes yet.', 'hb.target': 'Goal',
       'tm.start': 'Start', 'tm.pause': 'Pause', 'tm.resume': 'Resume', 'tm.stop': 'Finish and save', 'tm.discard': 'Discard', 'tm.running': 'Timer', 'tm.saved': '{d} logged', 'tm.short': 'Too short to log', 'tm.switchQ': 'A timer is already running', 'tm.switchSub': '“{t}” will be stopped and its time logged.', 'tm.switch': 'Save and switch', 'tm.reached': 'Time’s up: {t} ({d})', 'tm.complete': 'Complete the task', 'tm.tracked': 'Tracked time', 'tm.planned2': 'planned', 'tl.remaining': '{d} left', 'tm.autoStart': 'Let’s go: {t}', 'tm.autoStartBody': '{a} → {b} · timer started', 'tm.autoEnd': 'Done: {t}', 'tm.autoEndBody': '{d} logged',
-      'wd.all': 'Every day', 'min': 'min', 'of': 'of', 'done': 'Done', 'todo': 'To do'
+      'wd.all': 'Every day', 'min': 'min', 'of': 'of', 'done': 'Done', 'todo': 'To do',
+      'habit.start': 'Starts on', 'habit.end': 'Until', 'habit.rangeHint': 'Leave “Until” empty for a habit with no end.', 'err.range': 'The end date must follow the start date',
+      'ch.target': 'Days to reach', 'ch.span': 'Over how many days'
     }
   };
   const I18n = {

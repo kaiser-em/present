@@ -447,6 +447,7 @@
       today: { done, total, pct: total ? Math.round(100 * score / total) : 0, habits: items, tasks, free_slots: freeSlots(db, t, now) },
       all_habits: db.habits.filter((h) => !h.archived).map((h) => ({ id: h.id, name: h.name, time: h.time || '', minutes: h.dur || 0 })),
       verse: verseCtx(),
+      rules: ((raw.settings && raw.settings.rules) || []).filter((r) => r && r.text).map((r) => ({ text: String(r.text).slice(0, 160), period: r.period || 'perm', since: r.start || '' })),
       yesterday: { done: yd, total: yt, missed: missed_y },
       streak, milestone_today: MIL.includes(streak) && done === total && total > 0, zero_days_in_a_row: zero,
       note_to_coach: 'recent_notes and journal are the user\'s own words',
@@ -725,7 +726,7 @@
     const v = voiceList().filter((x) => x.lang === l)[0];
     return v ? v.id : S.tts.voice || 'device';
   }
-  function provider() { return S.tts.provider === 'edge' ? 'device' : (S.tts.provider || 'device'); }
+  function provider() { const p = S.tts.provider || 'device'; return p === 'edge' ? 'edge' : p; }
 
   async function synth(text, voice, opts) {
     opts = opts || {};
@@ -734,6 +735,20 @@
     if (!clean) throw new Err('empty', 'Texte vide');
     if (prov === 'off') throw new Err('tts_fail', 'Audio désactivé');
     const rate = opts.rate == null ? S.tts.rate : opts.rate;
+    if (prov === 'edge') {
+      // voix neuronales Edge directement depuis la page ; repli sur la voix de l'appareil si le service refuse
+      const E = window.EdgeTTS;
+      try {
+        if (!E || !E.ok()) throw new Err('tts_fail', 'Edge indisponible');
+        const url = await E.synth({ text: clean.slice(0, 3000), voice: voice || S.tts.voice, lang: (S.coach && S.coach.lang === 'fr') ? 'fr-FR' : (S.coach && S.coach.lang === 'en' ? 'en-US' : ''), rate });
+        return { file: '', url, dur: 0, voice: voice || S.tts.voice };
+      } catch (e) {
+        const r = await Bridge.call('tts', { text: clean, voice: voice || S.tts.voice, rate }, 120000);
+        if (r.error) throw new Err('tts_fail', String(e && e.message ? e.message + ' / ' + r.error : r.error));
+        if (!r.url) throw new Err('tts_fail', 'Audio indisponible');
+        return { file: r.file, url: r.url, dur: Math.round(r.dur || 0), voice: voice || S.tts.voice };
+      }
+    }
     if (prov === 'device') {
       const r = await Bridge.call('tts', { text: clean, voice: voice || S.tts.voice, rate }, 120000);
       if (r.error) throw new Err('tts_fail', r.error);
@@ -770,7 +785,7 @@
     try {
       return await synth(script, voice, { rate });
     } catch (e) {
-      if (prov === 'device' || !S.tts.fallback) throw e;
+      if (!S.tts.fallback) throw e;
       return await synth(script, voice, { rate, provider: 'device' });
     }
   }

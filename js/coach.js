@@ -13,6 +13,7 @@
       sConn: 'Connexion IA', sUrl: 'URL de l’API (protocole OpenAI)', sModel: 'Modèle', sKey: 'Clé API', sKeyKeep: 'Laisser vide pour conserver', sTest: 'Tester la connexion', sTesting: 'Test en cours…', sPriv: 'Tes données de suivi sont envoyées au fournisseur choisi. La clé reste sur ton serveur.',
       sStyle: 'Style du coach', st_sermon: 'Sermon (pastoral)', st_coach: 'Coach direct', st_gentle: 'Bienveillant', st_strict: 'Exigeant', sLen: 'Durée des sermons', l_short: '≈ 1 min', l_medium: '≈ 2-3 min', l_long: '≈ 5 min',
       sLang: 'Langue du coach', auto: 'Auto', sName: 'Prénom (optionnel)', sAuto: 'Autonomie', sAutoOn: 'Coach autonome', sAutoHint: 'Il t’écrit de lui-même, sans que tu demandes.', sAudio: 'Joindre l’audio aux messages auto',
+      sChat: 'Conversation', sThink: 'Indicateur « réfléchit »', sThinkHint: 'Trois points animés pendant la réponse, puis le texte s’écrit progressivement.',
       sMorning: 'Sermon du matin', sEvening: 'Bilan du soir', sWeekly: 'Bilan de la semaine', sNudge: 'Relances si habitude manquée', sGrace: 'Délai (min)', sQuiet: 'Heures calmes', sFrom: 'de', sTo: 'à', sMax: 'Max messages auto / jour',
       sPush: 'Notifications (app fermée)', pushOn: 'Activer les notifications', pushOff: 'Désactiver sur cet appareil', pushActive: 'Actives sur cet appareil', pushNA: 'Optionnel : « pip install pywebpush » pour être notifié même app fermée.', pushDenied: 'Notifications bloquées dans le navigateur',
       sClear: 'Effacer l’historique du coach', clearQ: 'Effacer tout l’historique ?', clearSub: 'Messages et fichiers audio seront supprimés.', save: 'Enregistrer', saved: 'Réglages enregistrés', days: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
@@ -37,6 +38,7 @@
       sConn: 'AI connection', sUrl: 'API URL (OpenAI protocol)', sModel: 'Model', sKey: 'API key', sKeyKeep: 'Leave empty to keep', sTest: 'Test connection', sTesting: 'Testing…', sPriv: 'Your tracking data is sent to the chosen provider. The key stays on your server.',
       sStyle: 'Coach style', st_sermon: 'Sermon (pastoral)', st_coach: 'Direct coach', st_gentle: 'Gentle', st_strict: 'Demanding', sLen: 'Sermon length', l_short: '≈ 1 min', l_medium: '≈ 2-3 min', l_long: '≈ 5 min',
       sLang: 'Coach language', auto: 'Auto', sName: 'First name (optional)', sAuto: 'Autonomy', sAutoOn: 'Autonomous coach', sAutoHint: 'Writes to you on its own, without being asked.', sAudio: 'Attach audio to auto messages',
+      sChat: 'Conversation', sThink: '“Thinking” indicator', sThinkHint: 'Three animated dots while the coach answers, then the text types itself out.',
       sMorning: 'Morning sermon', sEvening: 'Evening review', sWeekly: 'Weekly review', sNudge: 'Nudges for missed habits', sGrace: 'Delay (min)', sQuiet: 'Quiet hours', sFrom: 'from', sTo: 'to', sMax: 'Max auto messages / day',
       sPush: 'Notifications (app closed)', pushOn: 'Enable notifications', pushOff: 'Disable on this device', pushActive: 'Active on this device', pushNA: 'Optional: “pip install pywebpush” to be notified even when the app is closed.', pushDenied: 'Notifications are blocked in the browser',
       sClear: 'Clear coach history', clearQ: 'Clear the whole history?', clearSub: 'Messages and audio files will be deleted.', save: 'Save', saved: 'Settings saved', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
@@ -122,6 +124,8 @@
   /* ------------------------------------------------------------- vue */
   const Coach = {
     info: null, msgs: [], seq: 0, epoch: 0, draft: '', available: null, sending: false, open: new Set(), _poll: 0, _fast: false, _lastNotified: 0, rec: null,
+    think: localStorage.getItem('present_think') !== '0', _rvId: null, _rvN: 0, _rv: 0,
+    thinkHtml: () => '<span class="think"><span class="think__box"><i></i><i></i><i></i></span></span>',
 
     api(path, opt = {}, timeout = 15000) {
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeout);
@@ -236,9 +240,9 @@
       return `<div class="msg__actions">${list.join('')}</div>`;
     },
     msgHtml(m) {
-      if (m.role === 'user') return `<div class="msg msg--me${m.tmp ? ' msg--busy' : ''}"><div class="bub">${md(m.text)}</div>${m.error ? `<small class="msg__err">${esc(m.error)}</small>` : ''}${Coach.actionsHtml(m)}<time>${tm(m.ts)}</time></div>`;
+      if (m.role === 'user') return `<div class="msg msg--me${m.tmp ? ' msg--busy' : ''}" data-id="${m.id}"><div class="bub">${md(m.text)}</div>${m.error ? `<small class="msg__err">${esc(m.error)}</small>` : ''}${Coach.actionsHtml(m)}<time>${tm(m.ts)}</time></div>`;
       const av = `<span class="msg__av">${Icons.i('sparkle', 16, 2.2)}</span>`;
-      if (m.type !== 'sermon') return `<div class="msg msg--co">${av}<div class="msg__c"><div class="bub${m.type === 'nudge' ? ' bub--nudge' : ''}">${md(m.text)}</div>${Coach.propHtml(m)}${m.type === 'chat' ? Coach.actionsHtml(m) : ''}<time>${tm(m.ts)}</time></div></div>`;
+      if (m.type !== 'sermon') return `<div class="msg msg--co" data-id="${m.id}">${av}<div class="msg__c"><div class="bub${m.type === 'nudge' ? ' bub--nudge' : ''}${Coach._rvId === m.id ? ' bub--live' : ''}">${md(Coach._rvId === m.id ? m.text.slice(0, Coach._rvN) : m.text)}</div>${Coach.propHtml(m)}${m.type === 'chat' ? Coach.actionsHtml(m) : ''}<time>${tm(m.ts)}</time></div></div>`;
       let body;
       if (m.status === 'generating' || m.status === 'tts') body = `<div class="sk"><i></i><i></i><i style="width:60%"></i></div><div class="muted small">${c(m.status === 'tts' ? 'recording' : 'preparing')}</div>`;
       else if (m.status === 'error') body = `<p class="msg__err">${esc(m.error || c('err'))}</p><button type="button" class="btn btn--soft btn--sm" data-act="co-retry" data-k="${m.kind}">${c('retry')}</button>`;
@@ -256,12 +260,31 @@
       ban.innerHTML = Coach.info && !cfg ? `<div class="card co__setup">${UI.bubble('sparkle', 'var(--primary)', 48, 24)}<div><b>${c('setup')}</b><p class="muted small">${c('setupSub')}</p></div><button class="btn btn--primary btn--sm" type="button" data-act="co-setup">${c('setupBtn')}</button></div>` : '';
       let html = '', last = '';
       Coach.msgs.forEach((m) => { const d = dayLbl(m.ts); if (d !== last) { html += `<div class="co__day">${esc(d)}</div>`; last = d; } html += Coach.msgHtml(m); });
-      if (Coach.sending) html += `<div class="msg msg--co"><span class="msg__av">${Icons.i('sparkle', 16, 2.2)}</span><div class="bub typing"><i></i><i></i><i></i></div></div>`;
+      if (Coach.sending) html += `<div class="msg msg--co msg--think">${Coach.think ? `<span class="msg__av">${Icons.i('sparkle', 16, 2.2)}</span><div class="bub bub--think">${Coach.thinkHtml()}</div>` : `<span class="msg__av">${Icons.i('sparkle', 16, 2.2)}</span><div class="bub typing"><i></i><i></i><i></i></div>`}</div>`;
       if (!Coach.msgs.length && !Coach.sending) html = `<div class="msg msg--co"><span class="msg__av">${Icons.i('sparkle', 16, 2.2)}</span><div class="msg__c"><div class="bub">${esc(c('hello'))}</div></div></div>`;
       list.innerHTML = html; Player.paint();
       if (!keep && near) Coach.toBottom();
     },
     toBottom(smooth) { const v = document.getElementById('view'); v.scrollTo({ top: v.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); },
+
+    /* écriture progressive : le texte apparaît mot à mot au lieu d'un bloc (désactivable dans les réglages) */
+    reveal(id) {
+      const m = Coach.msgById(id);
+      if (!m || !m.text || !Coach.think || Coach._rvId === id) return;
+      const full = m.text;
+      if (full.length < 40) return;
+      Coach._rvId = id; Coach._rvN = 0;
+      const step = Math.max(2, Math.ceil(full.length / 110));
+      const tick = () => {
+        if (Coach._rvId !== id) return;
+        Coach._rvN = Math.min(full.length, Coach._rvN + step);
+        if (App.route() !== 'coach') { Coach._rvId = null; return; }
+        Coach.paintList(true);
+        if (Coach._rvN < full.length) { clearTimeout(Coach._rv); Coach._rv = setTimeout(tick, 26); }
+        else { clearTimeout(Coach._rv); Coach._rv = 0; Coach._rvId = null; Coach.paintList(true); }
+      };
+      tick();
+    },
 
     mount(root) {
       Coach.badge();
@@ -284,6 +307,7 @@
       const inp = document.getElementById('co-in'), text = (inp ? inp.value : Coach.draft).trim();
       if (!text || Coach.sending) return;
       Coach.draft = ''; if (inp) { inp.value = ''; inp.style.height = 'auto'; }
+      const t0 = Date.now();
       Coach.msgs.push({ id: 'tmp' + Date.now(), tmp: true, ts: Date.now(), role: 'user', type: 'chat', text, status: 'ready' }); Coach.sending = true; Coach.paintList(); Coach.toBottom(true);
       let failed = false;
       try {
@@ -294,6 +318,8 @@
       Coach.msgs = Coach.msgs.filter((m) => !m.tmp);                      // le message temporaire n'a pas été enregistré côté serveur
       if (failed && !Coach.msgs.some((m) => m.role === 'user' && m.text === text)) { Coach.draft = text; const i = document.getElementById('co-in'); if (i) i.value = text; }
       Coach.paintList(); Coach.toBottom(true);
+      const fresh = Coach.msgs.filter((m) => m.role === 'coach' && m.type === 'chat' && m.ts >= t0 - 2000).pop();
+      if (fresh && !failed) Coach.reveal(fresh.id);
     },
     async sermon(kind, topic) {
       if (Coach.info && !Coach.info.configured) return Coach.settings();
@@ -448,6 +474,8 @@
           <div class="row2"><div class="fld"><span>${c('sLang')}</span>${chips('lang', [['auto', c('auto')], ['fr', 'FR'], ['en', 'EN']], st.lang)}</div><label class="fld"><span>${c('sName')}</span><input class="inp" id="s-name" maxlength="24" value="${esc(s.coach.name)}"></label></div>
           <h3 class="co__h">${c('sInstruction')}</h3>
           <label class="fld"><span>${c('sInstructionHint')}</span><textarea class="inp" id="s-instruction" rows="4" maxlength="2000" placeholder="${esc(c('sInstructionPh'))}">${esc(s.coach.instruction || '')}</textarea></label>
+          <h3 class="co__h">${c('sChat')}</h3>
+          <div class="toggle-row"><div><div class="tr__t">${c('sThink')}</div><div class="muted tr__s">${c('sThinkHint')}</div></div>${sw('a-think', Coach.think)}</div>
           <h3 class="co__h">${c('sAuto')}</h3>
           <div class="toggle-row"><div><div class="tr__t">${c('sAutoOn')}</div><div class="muted tr__s">${c('sAutoHint')}</div></div>${sw('a-enabled', a.enabled)}</div>
           <div class="toggle-row"><div class="tr__t">${c('sAudio')}</div>${sw('a-audio', a.audio)}</div>
@@ -464,6 +492,7 @@
         onMount(el, close) {
           el.addEventListener('click', (e) => { const b = e.target.closest('[data-chips] .chip'); if (!b) return; const g = b.parentElement; g.querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === b)); });
           el.querySelectorAll('.switch').forEach((b) => b.onclick = () => { const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+          const th = el.querySelector('#a-think'); if (th) th.addEventListener('click', () => setTimeout(() => { Coach.think = th.classList.contains('on'); localStorage.setItem('present_think', Coach.think ? '1' : '0'); }, 0));
           const val = (n) => { const x = el.querySelector(`[data-chips=${n}] .chip.on`); return x ? x.dataset.v : null; };
           const on = (id) => el.querySelector('#' + id).classList.contains('on');
           const collect = () => ({

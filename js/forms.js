@@ -79,6 +79,9 @@
           <div data-for="count time"><label class="fld"><span>${T('habit.quick')}</span><input class="inp" id="f-quick" autocomplete="off" placeholder="${esc(T('habit.quickPh'))}" value="${esc(quickTxt(st))}"></label>
             <div class="fld"><span>${T('habit.threshold')} <small class="muted">· ${T('habit.thresholdHint')}</small></span><div class="chips" id="f-thr">${[100, 75, 50, 25].map((v) => chip(v, v + '%', v === st.threshold)).join('')}</div></div></div>
           <div class="fld"><span>${T('habit.days')}</span><div class="days" id="f-days">${dayBtns(st.days)}</div></div>
+          <div class="row2"><label class="fld"><span>${T('habit.start')}</span><input class="inp" type="date" id="f-start" value="${esc(st.start || U.today())}"></label>
+            <label class="fld"><span>${T('habit.end')}</span><input class="inp" type="date" id="f-end" value="${esc(st.end || '')}"></label></div>
+          <p class="hint">${T('habit.rangeHint')}</p>
           <div class="fld"><span>${T('habit.time')} <small class="muted">· ${T('habit.timeHint')}</small></span>
             <div class="row"><input class="inp" type="time" id="f-time" value="${esc(st.time)}"><button type="button" class="btn btn--soft btn--sm" id="f-time-clear" ${st.time ? '' : 'hidden'}>${Icons.i('x', 16)}</button></div></div>
           <div class="fld" id="f-dur-wrap" hidden><span>${T('habit.duration')}</span>
@@ -138,7 +141,9 @@
               goal = st.type === 'time' ? U.dur(target) : `${U.fmtNum(target)}${unit ? ' ' + unit : ''}`;
               if (st.type === 'time') dur = Math.min(1440, target);
             } else if (st.time) { const c = U.parseDur($('#f-dur-c', el).value); if (c) dur = Math.min(1440, c); }
-            const data = { name: n, icon: st.icon, color: st.color, category: st.category, goal, days: st.days, time: st.time, dur: st.time ? dur : 0, remind: st.remind, type: st.type, target, unit, quick, threshold: st.threshold, share: st.share, why: $('#f-why', el).value.trim() };
+            const start = $('#f-start', el).value || U.today(), end = $('#f-end', el).value || '';
+            if (end && end < start) { UI.toast(T('err.range')); return; }
+            const data = { name: n, icon: st.icon, color: st.color, category: st.category, goal, days: st.days, time: st.time, dur: st.time ? dur : 0, remind: st.remind, type: st.type, target, unit, quick, threshold: st.threshold, share: st.share, start, end, why: $('#f-why', el).value.trim() };
             if (ex) Store.updateHabit(ex.id, data); else Store.addHabit(data);
             UI.toast(T(ex ? 'habit.saved' : 'habit.created'), { icon: 'check' }); close();
           };

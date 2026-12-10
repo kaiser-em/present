@@ -45,7 +45,7 @@
 
   const blank = () => ({
     v: 2, habits: [], done: {}, vals: {}, notes: {}, spent: {}, tasks: [], tdone: {}, skip: {}, sub: {},
-    settings: { lang: 'fr', theme: 'auto', reminders: true, name: '' },
+    settings: { lang: 'fr', theme: 'auto', reminders: true, name: '', rules: [] },
     meta: { celebrated: '', seeded: false, notified: {} }
   });
 
@@ -64,7 +64,7 @@
       type, target: type === 'check' ? 0 : target, unit: type === 'count' ? String(d.unit || '').trim().slice(0, 20) : type === 'time' ? 'min' : '',
       quick: type === 'check' ? [] : (quick.length ? quick : QUICK[type]), threshold: Math.max(10, Math.min(100, Math.round(+d.threshold || 100))),
       share: d.share !== false, why: String(d.why || '').trim().slice(0, 200),
-      start: d.start || U.today(), archived: !!d.archived, archivedAt: d.archivedAt || '', pillar: d.pillar || '', order: d.order ?? i
+      start: d.start || U.today(), end: /^\d{4}-\d{2}-\d{2}$/.test(String(d.end || '')) ? d.end : '', archived: !!d.archived, archivedAt: d.archivedAt || '', pillar: d.pillar || '', order: d.order ?? i
     };
   };
 
@@ -156,6 +156,7 @@
     scheduled(h, d) {
       if (h.days.length && !h.days.includes(U.dow(d))) return false;
       if (d < h.start) return false;
+      if (h.end && d > h.end) return false;
       if (h.archived && d > (h.archivedAt || '9999')) return false;
       return true;
     },
@@ -202,7 +203,7 @@
     addHabit(d) { const h = mkHabit({ ...d, order: S.habits.length }); S.habits.push(h); commit(); return h; },
     updateHabit(id, p) {
       const h = Store.habit(id); if (!h) return null;
-      const n = mkHabit({ ...h, ...p, id }); n.start = h.start; n.order = h.order; n.pillar = h.pillar;
+      const n = mkHabit({ ...h, ...p, id }); n.start = p.start || h.start; n.order = h.order; n.pillar = h.pillar;
       Object.assign(h, n);
       if (meas(h)) Object.keys(S.vals).forEach((d) => { if (id in S.vals[d]) syncDone(h, d); });   // l'objectif a changé : recalcul des jours déjà saisis
       commit(); return h;

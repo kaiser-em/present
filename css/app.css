@@ -399,6 +399,59 @@
 body.is-dragging-tl { cursor: grabbing; user-select: none; -webkit-user-select: none; }
 body.is-dragging-tl #view { overflow-y: hidden; touch-action: none; }
 
+/* ===== Champs à liste déroulante : chevron jamais collé au bord droit ===== */
+select.inp { -webkit-appearance: none; appearance: none; padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; text-overflow: ellipsis; }
+select.inp.inp--time { padding-right: 34px; background-position: right 10px center; background-size: 14px; }
+select.inp::-ms-expand { display: none; }
+
+/* ===== Loader « l’IA réfléchit » : 3 points, une seule timeline de 5 s ===== */
+.think { display: inline-grid; place-items: center; width: 40px; height: 40px; perspective: 110px; color: inherit; }
+.think__box { position: relative; width: 40px; height: 40px; transform-style: preserve-3d; animation: think-tilt 5s cubic-bezier(.65, 0, .35, 1) infinite; }
+.think__box i { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: currentColor; will-change: transform, opacity;
+  animation: think-d1 5s cubic-bezier(.65, 0, .35, 1) infinite; }
+.think__box i:nth-child(2) { animation-name: think-d2; }
+.think__box i:nth-child(3) { animation-name: think-d3; }
+@keyframes think-d1 {
+  0%, 8% { transform: translate3d(-12px, 0, 0); opacity: .6; }
+  18%, 26% { transform: translate3d(-8px, -8px, 0); opacity: .8; }
+  36%, 90% { transform: translate3d(-9px, 7px, 0); opacity: .75; }
+  100% { transform: translate3d(-12px, 0, 0); opacity: .6; }
+}
+@keyframes think-d2 {
+  0%, 8% { transform: translate3d(0, 0, 0); opacity: 1; }
+  18%, 26% { transform: translate3d(0, 0, 0); opacity: 1; }
+  36%, 90% { transform: translate3d(9px, 7px, 0); opacity: 1; }
+  100% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+@keyframes think-d3 {
+  0%, 8% { transform: translate3d(12px, 0, 0); opacity: .6; }
+  18%, 26% { transform: translate3d(8px, 8px, 0); opacity: .8; }
+  36%, 90% { transform: translate3d(0, -9px, 0); opacity: .75; }
+  100% { transform: translate3d(12px, 0, 0); opacity: .6; }
+}
+@keyframes think-tilt {
+  0%, 42% { transform: rotateX(0deg) rotateZ(0deg); }
+  54% { transform: rotateX(65deg) rotateZ(0deg); }
+  90% { transform: rotateX(65deg) rotateZ(360deg); }
+  100% { transform: rotateX(0deg) rotateZ(360deg); }
+}
+.bub--think { background: transparent !important; padding: 2px 4px !important; box-shadow: none !important; }
+.msg--think { align-items: center; }
+/* curseur pendant l’écriture progressive du texte */
+.bub--live::after { content: '▌'; margin-left: 1px; opacity: .5; animation: think-caret 1s steps(2, start) infinite; }
+@keyframes think-caret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .think__box { animation: none; }
+  .think__box i { animation: think-fade 1.6s ease-in-out infinite; }
+  .think__box i:nth-child(1) { transform: translate3d(-9px, 0, 0); }
+  .think__box i:nth-child(2) { transform: translate3d(0, 0, 0); animation-delay: .2s; }
+  .think__box i:nth-child(3) { transform: translate3d(9px, 0, 0); animation-delay: .4s; }
+  .bub--live::after { animation: none; }
+}
+@keyframes think-fade { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+
 /* ===== Chat du coach : actions sur les messages ===== */
 .msg__actions { display: flex; align-items: center; gap: 2px; margin: 2px 2px 0; }
 .msg--me .msg__actions { justify-content: flex-end; }
