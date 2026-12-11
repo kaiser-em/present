@@ -1547,6 +1547,29 @@ def notify(title, body, tag="coach", url="./#/coach"):
     return sent
 
 
+# ---------------------------------------------------------------- voix ElevenLabs
+def tts_voices():
+    """Liste des voix du compte ElevenLabs (GET /v1/voices)."""
+    key = _secret().get("eleven_api_key") or ""
+    if not key:
+        raise CoachError("no_key", "Clé ElevenLabs manquante")
+    base = (S["tts"].get("eleven_base") or "https://api.elevenlabs.io").rstrip("/")
+    req = urlrequest.Request(base + "/v1/voices", headers={"xi-api-key": key, "Accept": "application/json"})
+    try:
+        with urlrequest.urlopen(req, timeout=20) as r:
+            data = json.loads(r.read().decode("utf-8", "replace"))
+    except Exception as e:
+        raise CoachError("tts_fail", "ElevenLabs : " + str(e)[:120])
+    out = []
+    for v in (data.get("voices") or [])[:40]:
+        vid = str(v.get("voice_id") or "")[:60]
+        if not vid:
+            continue
+        out.append({"id": vid, "name": str(v.get("name") or "Voix")[:60],
+                    "lang": str(((v.get("labels") or {}).get("language")) or "")[:20]})
+    return out
+
+
 # ---------------------------------------------------------------- test de connexion
 def selftest():
     res = {"llm": {"ok": False, "msg": ""}, "tts": {"ok": False, "msg": ""}}

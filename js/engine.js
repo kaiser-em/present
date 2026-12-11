@@ -772,6 +772,25 @@
     return { file: r.file || '', url: r.url, dur: Math.round(r.dur || 0), voice: 'google:' + l };
   }
 
+  /* Mes voix ElevenLabs : liste du compte (GET /v1/voices). */
+  async function elevenVoices() {
+    const key = secret().eleven_api_key;
+    if (!key) throw new Err('no_key', 'Clé ElevenLabs manquante');
+    const r = await Bridge.call('http', {
+      url: (S.tts.eleven_base || 'https://api.elevenlabs.io').replace(/\/+$/, '') + '/v1/voices',
+      method: 'GET', headers: { 'xi-api-key': key }, timeout: 20000
+    }, 30000);
+    if (r && r.error) throw new Err('tts_fail', String(r.error));
+    if (!r || r.status !== 200) throw new Err('tts_fail', 'ElevenLabs (' + (r && r.status) + ')');
+    let j = {};
+    try { j = JSON.parse(r.body || '{}'); } catch (e) { j = {}; }
+    return (Array.isArray(j.voices) ? j.voices : []).slice(0, 40).map((v) => ({
+      id: String(v.voice_id || '').slice(0, 60),
+      name: String(v.name || 'Voix').slice(0, 60),
+      lang: String(((v.labels || {}).language) || '').slice(0, 20)
+    })).filter((v) => v.id);
+  }
+
   async function synth(text, voice, opts) {
     opts = opts || {};
     const prov = opts.provider || provider();
@@ -1256,6 +1275,7 @@
         if (sub === 'messages') return { status: 200, json: getMessages(parseInt(q.after, 10) || 0) };
         if (sub === 'verses') return { status: 200, json: versesInfo() };
         if (sub === 'push/key') return { status: 200, json: { available: false } };
+        if (sub === 'voices') return { status: 200, json: { voices: await elevenVoices() } };
         if (sub.startsWith('audio/')) return { status: 404, json: { error: 'audio' } };
         return { status: 404, json: { error: 'inconnu' } };
       }

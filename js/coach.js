@@ -21,7 +21,7 @@
       tOk: 'Connexion OK', speed: 'Vitesse', unavailableAudio: 'Audio indisponible',
       qExamen: 'Examen du soir', tabChat: 'Chat', tabVerse: 'Verset', sExamen: 'Examen guidé du soir', sExamenT: 'Heure (vide = heure de l’habitude)',
       vEleven: 'ElevenLabs', vUrl: 'URL de l’API vocale (vide = celle du chat)', vKey: 'Clé API vocale (vide = celle du chat)', vKeyEl: 'Clé ElevenLabs', vVoiceId: 'Voice ID ElevenLabs', vModelEl: 'Modèle ElevenLabs',
-      vFallback: 'Basculer sur Edge si le moteur échoue', vPreview: 'Écouter un aperçu', vKeep: 'vide = conserver',
+      vFallback: 'Basculer sur Edge si le moteur échoue', vPreview: 'Écouter un aperçu', vKeep: 'vide = conserver', vElList: 'Charger mes voix ElevenLabs', vElNone: 'Aucune voix sur ce compte ElevenLabs',
       edit: 'Modifier', editHint: 'Modifie ton message. Le coach répondra à la nouvelle version.',
       delete: 'Supprimer', deleteMsgConfirm: 'Supprimer ce message ? La réponse du coach qui suit sera aussi supprimée.',
       rerun: 'Relancer la question', regen: 'Régénérer la réponse', copy: 'Copier', copied: 'Copié', saved: 'Enregistré', deleted: 'Supprimé', deleteReplyConfirm: 'Supprimer cette réponse du coach ?', deleteSermonConfirm: 'Supprimer ce message et son audio ?',
@@ -46,7 +46,7 @@
       tOk: 'Connection OK', speed: 'Speed', unavailableAudio: 'Audio unavailable',
       qExamen: 'Evening examen', tabChat: 'Chat', tabVerse: 'Verse', sExamen: 'Guided evening examen', sExamenT: 'Time (empty = habit time)',
       vEleven: 'ElevenLabs', vUrl: 'Voice API URL (empty = chat one)', vKey: 'Voice API key (empty = chat one)', vKeyEl: 'ElevenLabs key', vVoiceId: 'ElevenLabs voice ID', vModelEl: 'ElevenLabs model',
-      vFallback: 'Fall back to Edge if the engine fails', vPreview: 'Play a preview', vKeep: 'empty = keep',
+      vFallback: 'Fall back to Edge if the engine fails', vPreview: 'Play a preview', vKeep: 'empty = keep', vElList: 'Load my ElevenLabs voices', vElNone: 'No voice on this ElevenLabs account',
       edit: 'Edit', editHint: 'Edit your message. The coach will respond to the new version.',
       delete: 'Delete', deleteMsgConfirm: 'Delete this message? The coach response that follows will also be deleted.',
       rerun: 'Ask again', regen: 'Regenerate reply', copy: 'Copy', copied: 'Copied', saved: 'Saved', deleted: 'Deleted', deleteReplyConfirm: 'Delete this coach reply?', deleteSermonConfirm: 'Delete this message and its audio?',
@@ -421,7 +421,9 @@
             <div class="row2">${f('vo-m', c('vModel'), s.openai_model)}${f('vo-v', c('vOV'), s.openai_voice)}</div></div>
           <div data-sec="eleven" ${s.provider === 'eleven' ? '' : 'hidden'}>
             <label class="fld"><span>${c('vKeyEl')}</span><input class="inp" id="vo-ekey" type="password" autocomplete="off" placeholder="${esc(I.eleven_key_hint ? I.eleven_key_hint + ' · ' + c('vKeep') : '')}"></label>
-            <div class="row2">${f('vo-eid', c('vVoiceId'), s.eleven_voice)}${f('vo-em', c('vModelEl'), s.eleven_model)}</div></div>
+            <div class="row2">${f('vo-eid', c('vVoiceId'), s.eleven_voice)}${f('vo-em', c('vModelEl'), s.eleven_model)}</div>
+            <button type="button" class="btn btn--soft btn--full" id="vo-el-list">${c('vElList')}</button>
+            <div id="vo-el-voices"></div></div>
           <div data-sec="openai eleven" ${['openai', 'eleven'].includes(s.provider) ? '' : 'hidden'}>
             <button type="button" class="btn btn--soft btn--full" id="vo-pv">${Icons.i('play', 18)} ${c('vPreview')}</button>
             <div class="toggle-row"><div class="tr__t">${c('vFallback')}</div>${sw('vo-fb', s.fallback)}</div></div>
@@ -436,6 +438,19 @@
           el.querySelector('#vo-key').onchange = async (e) => { if (e.target.value.trim() && await put({ tts_api_key: e.target.value })) { e.target.value = ''; e.target.placeholder = Coach.info.tts_key_hint + ' · ' + c('vKeep'); } };
           el.querySelector('#vo-ekey').onchange = async (e) => { if (e.target.value.trim() && await put({ eleven_api_key: e.target.value })) { e.target.value = ''; e.target.placeholder = Coach.info.eleven_key_hint + ' · ' + c('vKeep'); } };
           const saveEL = () => put({ tts: { eleven_voice: el.querySelector('#vo-eid').value, eleven_model: el.querySelector('#vo-em').value } });
+          el.querySelector('#vo-el-list').onclick = async (e) => {
+            const btn = e.currentTarget, box = el.querySelector('#vo-el-voices');
+            btn.classList.add('busy'); box.innerHTML = '';
+            try {
+              const r = await Coach.api('voices', {}, 30000);
+              if (r.status !== 200) throw new Error(r.json.error || c('err'));
+              const vs = r.json.voices || [];
+              if (!vs.length) throw new Error(c('vElNone'));
+              box.innerHTML = `<div class="elv">${vs.map((v) => `<button type="button" class="elv__b${v.id === el.querySelector('#vo-eid').value ? ' on' : ''}" data-el="${esc(v.id)}"><b>${esc(v.name)}</b>${v.lang ? `<small>${esc(v.lang)}</small>` : ''}</button>`).join('')}</div>`;
+              box.querySelectorAll('[data-el]').forEach((b) => { b.onclick = async () => { el.querySelector('#vo-eid').value = b.dataset.el; if (await put({ tts: { eleven_voice: b.dataset.el } })) { box.querySelectorAll('[data-el]').forEach((x) => x.classList.toggle('on', x === b)); UI.toast(c('saved'), { icon: 'check' }); } }; });
+            } catch (err) { box.innerHTML = `<p class="msg__err small">${esc(String(err.message || c('err')))}</p>`; }
+            btn.classList.remove('busy');
+          };
           ['#vo-eid', '#vo-em'].forEach((q) => { el.querySelector(q).onchange = saveEL; });
           const fb = el.querySelector('#vo-fb'); fb.onclick = () => { const on = !fb.classList.contains('on'); fb.classList.toggle('on', on); fb.setAttribute('aria-checked', on); put({ tts: { fallback: on } }); };
           const play = async (body, btn) => {

@@ -24,8 +24,8 @@ android {
         applicationId = "net.present.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3302
-        versionName = "3.3.2"
+        versionCode = 3303
+        versionName = "3.3.3"
     }
 
     buildTypes {

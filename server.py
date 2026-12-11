@@ -265,6 +265,8 @@ class Handler(SimpleHTTPRequestHandler):
                     return self._json(200, coach.get_messages(int((q.get("after") or ["0"])[0] or 0)))
                 if p == "/api/coach/push/key":
                     return self._json(200, coach.push_key())
+                if p == "/api/coach/voices":
+                    return self._json(200, {"voices": coach.tts_voices()})
                 if p == "/api/coach/verses":
                     return self._json(200, coach.verses_info())
                 if p.startswith("/api/coach/audio/"):
