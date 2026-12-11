@@ -557,27 +557,51 @@
     return new Err('http_' + code, (m[code] || 'Erreur du fournisseur (' + code + ')') + ' — ' + String(txt || '').slice(0, 200));
   }
 
+  /* Lit une réponse de chat : texte final, réflexion éventuelle, raison d'arrêt. */
+  function readCompletion(j) {
+    const ch = (j && j.choices && j.choices[0]) || {};
+    const m = ch.message || {};
+    let t = m.content;
+    if (Array.isArray(t)) t = t.map((p) => (p && p.text) || '').join('');
+    t = String(t == null ? '' : t).replace(/<think[\s\S]*?<\/think>/gi, '').replace(/<\/think>/gi, '').trim();
+    return { text: t, think: String(m.reasoning_content || m.reasoning || '').trim(), fin: String(ch.finish_reason || '') };
+  }
+
   async function llm(messages, maxTokens, timeout) {
     const key = secret().api_key;
     if (!key) throw new Err('no_key', 'Aucune clé API configurée');
     const base = String(S.llm.base_url || '').replace(/\/+$/, '');
     if (!/^https?:\/\//.test(base)) throw new Err('bad_url', 'URL de l\'API invalide');
-    const body = { model: S.llm.model, messages, temperature: S.llm.temperature == null ? 0.8 : S.llm.temperature, max_tokens: maxTokens || 900 };
-    let r = await post(base + '/chat/completions', body, { Authorization: 'Bearer ' + key }, timeout || 60000);
-    if (r.status === 400) {                                   // modèles récents : max_completion_tokens, pas de temperature
-      let changed = false;
-      if (/max_completion_tokens/.test(r.text) && body.max_tokens != null) { body.max_completion_tokens = body.max_tokens; delete body.max_tokens; changed = true; }
-      if (/temperature/.test(r.text) && body.temperature != null) { delete body.temperature; changed = true; }
-      if (changed) r = await post(base + '/chat/completions', body, { Authorization: 'Bearer ' + key }, timeout || 60000);
+    const budget = Math.max(1, maxTokens || 900);
+    const body = { model: S.llm.model, messages, temperature: S.llm.temperature == null ? 0.8 : S.llm.temperature, max_tokens: budget };
+
+    const call = async () => {
+      let r = await post(base + '/chat/completions', body, { Authorization: 'Bearer ' + key }, timeout || 60000);
+      if (r.status === 400) {                                 // modèles récents : max_completion_tokens, pas de temperature, pas de chat_template_kwargs
+        let changed = false;
+        if (/max_completion_tokens/.test(r.text) && body.max_tokens != null) { body.max_completion_tokens = body.max_tokens; delete body.max_tokens; changed = true; }
+        if (/temperature/.test(r.text) && body.temperature != null) { delete body.temperature; changed = true; }
+        if (/chat_template_kwargs/.test(r.text) && body.chat_template_kwargs != null) { delete body.chat_template_kwargs; changed = true; }
+        if (changed) r = await post(base + '/chat/completions', body, { Authorization: 'Bearer ' + key }, timeout || 60000);
+      }
+      if (r.status < 200 || r.status >= 300) throw statusErr(r.status, r.text);
+      let j;
+      try { j = JSON.parse(r.text); } catch (e) { throw new Err('bad_json', 'Réponse du fournisseur illisible'); }
+      return readCompletion(j);
+    };
+
+    let o = await call();
+    /* Modèles de raisonnement (NVIDIA minimax, DeepSeek…) : la réflexion compte dans max_tokens et peut
+       vider le contenu. On réessaie une fois avec plus de place et la réflexion coupée. */
+    if (!o.text && (o.think || o.fin === 'length')) {
+      const bigger = Math.max(budget * 4, 2048);
+      if (body.max_completion_tokens != null && body.max_tokens == null) body.max_completion_tokens = bigger;
+      else body.max_tokens = bigger;
+      body.chat_template_kwargs = { thinking: false };
+      o = await call();
     }
-    if (r.status < 200 || r.status >= 300) throw statusErr(r.status, r.text);
-    let j;
-    try { j = JSON.parse(r.text); } catch (e) { throw new Err('bad_json', 'Réponse du fournisseur illisible'); }
-    let out = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
-    if (Array.isArray(out)) out = out.map((p) => (p && p.text) || '').join('');
-    out = String(out == null ? '' : out).trim();
-    if (!out) throw new Err('empty', 'Réponse vide du modèle');
-    return out;
+    if (!o.text) throw new Err('empty', 'Réponse vide du modèle' + (o.think ? ' (budget épuisé par la réflexion)' : (o.fin ? ' (' + o.fin + ')' : '')));
+    return o.text;
   }
 
   function jsonFrom(text) {
@@ -1150,7 +1174,7 @@
   async function selftest() {
     const res = { llm: { ok: false, msg: '' }, tts: { ok: false, msg: '' } };
     try {
-      const out = await llm([{ role: 'user', content: 'Reply with the single word: OK' }], 10, 30000);
+      const out = await llm([{ role: 'user', content: 'Reply with the single word: OK' }], 800, 60000);
       res.llm = { ok: true, msg: out.slice(0, 40) };
     } catch (e) { res.llm.msg = e.msg || String(e); }
     if (provider() === 'off') res.tts = { ok: true, msg: 'audio désactivé' };

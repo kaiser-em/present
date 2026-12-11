@@ -80,6 +80,7 @@ public class MainActivity extends Activity {
     private Uri saveUri;
 
     private TextToSpeech tts;
+    private int ttsStatus = -2;                                  // -2 = pas encore initialisé
     private final CountDownLatch ttsReady = new CountDownLatch(1);
     private final Map<String, CountDownLatch> ttsWaits = new LinkedHashMap<>();
     private final Map<String, File> ttsFiles = new LinkedHashMap<>();
@@ -288,6 +289,7 @@ public class MainActivity extends Activity {
     private void initTts() {
         if (tts != null) return;
         tts = new TextToSpeech(this, status -> {
+            ttsStatus = status;
             if (status == TextToSpeech.SUCCESS && tts != null) {
                 tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override
@@ -349,6 +351,7 @@ public class MainActivity extends Activity {
         if (text.trim().isEmpty()) return error("Texte vide");
         initTts();
         if (!ttsReady.await(8, TimeUnit.SECONDS) || tts == null) return error("Synthèse vocale indisponible");
+        if (ttsStatus != TextToSpeech.SUCCESS) return error("Aucune voix installée sur ce téléphone (Réglages Android → Synthèse vocale)");
         Voice chosen = null;
         try {
             if (!voiceName.isEmpty() && tts.getVoices() != null) {
@@ -361,6 +364,11 @@ public class MainActivity extends Activity {
                 tts.setVoice(chosen);
                 tts.setLanguage(chosen.getLocale());
             } catch (Throwable ignored) {
+            }
+        } else {
+            int st = tts.setLanguage(Locale.FRENCH);
+            if (st == TextToSpeech.LANG_MISSING_DATA || st == TextToSpeech.LANG_NOT_SUPPORTED) {
+                return error("Langue française absente de la voix de l’appareil");
             }
         }
         tts.setSpeechRate(Math.max(0.5f, Math.min(1.8f, 1f + rate / 100f)));
