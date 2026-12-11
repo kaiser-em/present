@@ -17,7 +17,7 @@
       sMorning: 'Sermon du matin', sEvening: 'Bilan du soir', sWeekly: 'Bilan de la semaine', sNudge: 'Relances si habitude manquée', sGrace: 'Délai (min)', sQuiet: 'Heures calmes', sFrom: 'de', sTo: 'à', sMax: 'Max messages auto / jour',
       sPush: 'Notifications (app fermée)', pushOn: 'Activer les notifications', pushOff: 'Désactiver sur cet appareil', pushActive: 'Actives sur cet appareil', pushNA: 'Optionnel : « pip install pywebpush » pour être notifié même app fermée.', pushDenied: 'Notifications bloquées dans le navigateur',
       sClear: 'Effacer l’historique du coach', clearQ: 'Effacer tout l’historique ?', clearSub: 'Messages et fichiers audio seront supprimés.', save: 'Enregistrer', saved: 'Réglages enregistrés', days: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
-      vProv: 'Moteur vocal', vEdge: 'Edge (gratuit)', vOpenai: 'OpenAI', vOff: 'Texte seul', vVoices: 'Voix', vEn: 'English', vFr: 'Français', vRate: 'Vitesse de la voix', vMulti: 'Les voix « Multilingual » (Ava, Andrew, Emma, Brian, Vivienne, Rémy) lisent aussi bien le français que l’anglais.', vNoEdge: 'edge-tts n’est pas installé sur le serveur : pip install edge-tts', vModel: 'Modèle TTS', vOV: 'Voix OpenAI', vSel: 'Voix choisie',
+      vProv: 'Moteur vocal', vEdge: 'En ligne (gratuit)', vOpenai: 'OpenAI', vOff: 'Texte seul', vVoices: 'Voix', vEn: 'English', vFr: 'Français', vRate: 'Vitesse de la voix', vMulti: 'Les voix « Multilingual » (Ava, Andrew, Emma, Brian, Vivienne, Rémy) lisent aussi bien le français que l’anglais.', vNoEdge: 'edge-tts n’est pas installé sur le serveur : pip install edge-tts', vModel: 'Modèle TTS', vOV: 'Voix OpenAI', vSel: 'Voix choisie',
       tOk: 'Connexion OK', speed: 'Vitesse', unavailableAudio: 'Audio indisponible',
       qExamen: 'Examen du soir', tabChat: 'Chat', tabVerse: 'Verset', sExamen: 'Examen guidé du soir', sExamenT: 'Heure (vide = heure de l’habitude)',
       vEleven: 'ElevenLabs', vUrl: 'URL de l’API vocale (vide = celle du chat)', vKey: 'Clé API vocale (vide = celle du chat)', vKeyEl: 'Clé ElevenLabs', vVoiceId: 'Voice ID ElevenLabs', vModelEl: 'Modèle ElevenLabs',
@@ -42,7 +42,7 @@
       sMorning: 'Morning sermon', sEvening: 'Evening review', sWeekly: 'Weekly review', sNudge: 'Nudges for missed habits', sGrace: 'Delay (min)', sQuiet: 'Quiet hours', sFrom: 'from', sTo: 'to', sMax: 'Max auto messages / day',
       sPush: 'Notifications (app closed)', pushOn: 'Enable notifications', pushOff: 'Disable on this device', pushActive: 'Active on this device', pushNA: 'Optional: “pip install pywebpush” to be notified even when the app is closed.', pushDenied: 'Notifications are blocked in the browser',
       sClear: 'Clear coach history', clearQ: 'Clear the whole history?', clearSub: 'Messages and audio files will be deleted.', save: 'Save', saved: 'Settings saved', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-      vProv: 'Voice engine', vEdge: 'Edge (free)', vOpenai: 'OpenAI', vOff: 'Text only', vVoices: 'Voices', vEn: 'English', vFr: 'Français', vRate: 'Voice speed', vMulti: '“Multilingual” voices (Ava, Andrew, Emma, Brian, Vivienne, Rémy) read French and English equally well.', vNoEdge: 'edge-tts is not installed on the server: pip install edge-tts', vModel: 'TTS model', vOV: 'OpenAI voice', vSel: 'Selected voice',
+      vProv: 'Voice engine', vEdge: 'Online (free)', vOpenai: 'OpenAI', vOff: 'Text only', vVoices: 'Voices', vEn: 'English', vFr: 'Français', vRate: 'Voice speed', vMulti: '“Multilingual” voices (Ava, Andrew, Emma, Brian, Vivienne, Rémy) read French and English equally well.', vNoEdge: 'edge-tts is not installed on the server: pip install edge-tts', vModel: 'TTS model', vOV: 'OpenAI voice', vSel: 'Selected voice',
       tOk: 'Connection OK', speed: 'Speed', unavailableAudio: 'Audio unavailable',
       qExamen: 'Evening examen', tabChat: 'Chat', tabVerse: 'Verse', sExamen: 'Guided evening examen', sExamenT: 'Time (empty = habit time)',
       vEleven: 'ElevenLabs', vUrl: 'Voice API URL (empty = chat one)', vKey: 'Voice API key (empty = chat one)', vKeyEl: 'ElevenLabs key', vVoiceId: 'ElevenLabs voice ID', vModelEl: 'ElevenLabs model',
@@ -413,7 +413,7 @@
       const f = (id, label, val, extra = '') => `<label class="fld"><span>${label}</span><input class="inp" id="${id}" autocapitalize="off" autocomplete="off" ${extra} value="${esc(val)}"></label>`;
       UI.sheet({
         title: c('voice'), full: true,
-        body: `<div class="fld"><span>${c('vProv')}</span>${UI.seg('prov', [['edge', 'Edge'], ['openai', 'OpenAI'], ['eleven', 'Eleven'], ['off', c('vOff')]], s.provider)}</div>
+        body: `<div class="fld"><span>${c('vProv')}</span>${UI.seg('prov', [['edge', c('vEdge')], ['openai', 'OpenAI'], ['eleven', 'Eleven'], ['off', c('vOff')]], s.provider)}</div>
           ${I.tts_available ? '' : `<p class="msg__err small" id="vo-warn">${c('vNoEdge')}</p>`}
           <div data-sec="openai" ${s.provider === 'openai' ? '' : 'hidden'}>
             ${f('vo-url', c('vUrl'), s.base_url, 'inputmode="url" placeholder="https://api.openai.com/v1"')}

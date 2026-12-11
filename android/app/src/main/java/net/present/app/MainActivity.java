@@ -638,6 +638,43 @@ public class MainActivity extends Activity {
                 .put("dur", 0);
     }
 
+    /** Télécharge plusieurs mp3 (voix Google, 200 caractères par requête) et les recolle en un seul fichier. */
+    private JSONObject mp3join(JSONObject p) throws Exception {
+        JSONArray urls = p.optJSONArray("urls");
+        if (urls == null || urls.length() == 0) return error("Liste d’URL vide");
+        ByteArrayOutputStream all = new ByteArrayOutputStream();
+        int n = Math.min(urls.length(), 80);
+        for (int i = 0; i < n; i++) {
+            String url = urls.optString(i, "");
+            if (!url.matches("https?://.*")) return error("URL invalide");
+            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(30000);
+            c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36");
+            int code = c.getResponseCode();
+            if (code < 200 || code >= 300) {
+                c.disconnect();
+                return error("Voix en ligne : erreur " + code);
+            }
+            all.write(readAll(c.getInputStream()));
+            c.disconnect();
+        }
+        byte[] data = all.toByteArray();
+        if (data.length < 500) return error("Audio vide");
+        File dir = new File(getCacheDir(), "tts");
+        //noinspection ResultOfMethodCallIgnored
+        dir.mkdirs();
+        String base = "g" + System.currentTimeMillis() + "_" + seq.incrementAndGet();
+        File out = new File(dir, base + ".mp3");
+        try (FileOutputStream os = new FileOutputStream(out)) {
+            os.write(data);
+        }
+        return new JSONObject()
+                .put("file", out.getName())
+                .put("url", "https://" + HOST + "/native/" + out.getName())
+                .put("dur", 0);
+    }
+
     private static JSONObject error(String msg) throws Exception {
         return new JSONObject().put("error", msg == null ? "erreur" : msg);
     }
@@ -707,6 +744,9 @@ public class MainActivity extends Activity {
                             break;
                         case "netfile":
                             res = netfile(p);
+                            break;
+                        case "mp3join":
+                            res = mp3join(p);
                             break;
                         case "tts":
                             res = synthesize(p);

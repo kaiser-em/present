@@ -752,6 +752,26 @@
   }
   function provider() { const p = S.tts.provider || 'device'; return p === 'edge' ? 'edge' : p; }
 
+  /* Voix Google (gratuite, sans clé) : 200 caractères par requête au maximum. */
+  const GTTS = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=';
+
+  function voiceLang() {
+    const c = (S.coach && S.coach.lang) || 'auto';
+    if (c === 'fr' || c === 'en') return c;
+    return ST.lang === 'en' ? 'en' : 'fr';
+  }
+
+  async function googleTts(text, lang) {
+    const l = String(lang || 'fr').slice(0, 2) === 'en' ? 'en' : 'fr';
+    const list = chunks(text, 180);
+    if (!list.length) throw new Err('tts_fail', 'Texte vide');
+    const urls = list.map((c) => GTTS + l + '&q=' + encodeURIComponent(c));
+    const r = await Bridge.call('mp3join', { urls }, 120000);
+    if (r && r.error) throw new Err('tts_fail', String(r.error));
+    if (!r || !r.url) throw new Err('tts_fail', 'Audio vide');
+    return { file: r.file || '', url: r.url, dur: Math.round(r.dur || 0), voice: 'google:' + l };
+  }
+
   async function synth(text, voice, opts) {
     opts = opts || {};
     const prov = opts.provider || provider();
@@ -760,24 +780,32 @@
     if (prov === 'off') throw new Err('tts_fail', 'Audio désactivé');
     const rate = opts.rate == null ? S.tts.rate : opts.rate;
     if (prov === 'edge') {
-      // voix neuronales Edge directement depuis la page ; repli sur la voix de l'appareil si le service refuse
+      // 1. voix Google : gratuite, sans clé, marche sans moteur vocal sur le téléphone
+      let why;
+      try { return await googleTts(clean, voiceLang()); } catch (e) { why = e.msg || e.message || String(e); }
+      // 2. voix neuronales Edge directement depuis la page (si le service l'accepte encore)
       const E = window.EdgeTTS;
       try {
         if (!E || !E.ok()) throw new Err('tts_fail', 'Edge indisponible');
         const url = await E.synth({ text: clean.slice(0, 3000), voice: voice || S.tts.voice, lang: (S.coach && S.coach.lang === 'fr') ? 'fr-FR' : (S.coach && S.coach.lang === 'en' ? 'en-US' : ''), rate });
         return { file: '', url, dur: 0, voice: voice || S.tts.voice };
-      } catch (e) {
-        const r = await Bridge.call('tts', { text: clean, voice: voice || S.tts.voice, rate }, 120000);
-        if (r.error) throw new Err('tts_fail', String(e && e.message ? e.message + ' / ' + r.error : r.error));
-        if (!r.url) throw new Err('tts_fail', 'Audio indisponible');
-        return { file: r.file, url: r.url, dur: Math.round(r.dur || 0), voice: voice || S.tts.voice };
-      }
-    }
-    if (prov === 'device') {
+      } catch (e) { /* on tente la voix du téléphone */ }
+      // 3. voix du téléphone
       const r = await Bridge.call('tts', { text: clean, voice: voice || S.tts.voice, rate }, 120000);
-      if (r.error) throw new Err('tts_fail', r.error);
+      if (r.error) throw new Err('tts_fail', why + ' / ' + r.error);
       if (!r.url) throw new Err('tts_fail', 'Audio indisponible');
       return { file: r.file, url: r.url, dur: Math.round(r.dur || 0), voice: voice || S.tts.voice };
+    }
+    if (prov === 'device') {
+      try {
+        const r = await Bridge.call('tts', { text: clean, voice: voice || S.tts.voice, rate }, 120000);
+        if (r.error) throw new Err('tts_fail', r.error);
+        if (!r.url) throw new Err('tts_fail', 'Audio indisponible');
+        return { file: r.file, url: r.url, dur: Math.round(r.dur || 0), voice: voice || S.tts.voice };
+      } catch (e) {
+        if (!S.tts.fallback) throw e;
+        return await googleTts(clean, voiceLang());
+      }
     }
     const sec = secret();
     const ext = 'mp3';
@@ -1179,7 +1207,7 @@
     } catch (e) { res.llm.msg = e.msg || String(e); }
     if (provider() === 'off') res.tts = { ok: true, msg: 'audio désactivé' };
     else {
-      try { await synth('Test.', S.tts.voice, { rate: 0 }); res.tts = { ok: true, msg: provider() === 'device' ? 'voix de l’appareil : OK' : 'voix du fournisseur : OK' }; }
+      try { await synth('Test.', S.tts.voice, { rate: 0 }); res.tts = { ok: true, msg: provider() === 'device' ? 'voix de l’appareil : OK' : provider() === 'edge' ? 'voix en ligne : OK' : 'voix du fournisseur : OK' }; }
       catch (e) { res.tts.msg = e.msg || String(e); }
     }
     return res;
